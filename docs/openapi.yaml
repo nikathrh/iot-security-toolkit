@@ -1,0 +1,242 @@
+openapi: 3.1.0
+info:
+  title: IoT Security Evaluation Toolkit API
+  version: 0.1.0
+servers:
+  - url: http://localhost:8000
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: "ok" }
+
+  /scan:
+    post:
+      summary: Start a scan (mocked now; real later)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScanRequest'
+      responses:
+        '202':
+          description: Scan accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScanAccepted'
+
+  /scans:
+    get:
+      summary: List scans
+      parameters:
+        - in: query
+          name: limit
+          schema: { type: integer, default: 20 }
+        - in: query
+          name: offset
+          schema: { type: integer, default: 0 }
+      responses:
+        '200':
+          description: List of scans
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/Scan' }
+                  total: { type: integer }
+
+  /scans/{scan_id}:
+    get:
+      summary: Get scan status/result summary
+      parameters:
+        - in: path
+          name: scan_id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Scan status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Scan'
+
+  /devices:
+    get:
+      summary: List devices (optionally by scan_id)
+      parameters:
+        - in: query
+          name: scan_id
+          schema: { type: string }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 50 }
+        - in: query
+          name: offset
+          schema: { type: integer, default: 0 }
+      responses:
+        '200':
+          description: Devices
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/Device' }
+                  total: { type: integer }
+
+  /devices/{device_id}:
+    get:
+      summary: Get one device
+      parameters:
+        - in: path
+          name: device_id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Device details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+
+  /report:
+    post:
+      summary: Generate a report (mock file)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportRequest'
+      responses:
+        '201':
+          description: Report created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportResponse'
+
+  /reports/{report_id}:
+    get:
+      summary: Download report
+      parameters:
+        - in: path
+          name: report_id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Report file
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+
+components:
+  schemas:
+    ScanRequest:
+      type: object
+      required: [targets]
+      properties:
+        targets:
+          type: array
+          items: { type: string, example: "192.168.1.10" }
+          description: IPs or CIDRs (for mock, any strings ok)
+        ports:
+          type: string
+          example: "21,23,80,443,554"
+        scan_type:
+          type: string
+          enum: [connect, mock]
+          default: mock
+        timeout_ms:
+          type: integer
+          example: 30000
+
+    ScanAccepted:
+      type: object
+      properties:
+        scan_id: { type: string }
+        status: { type: string, example: "queued" }
+
+    Scan:
+      type: object
+      properties:
+        scan_id: { type: string }
+        created_at: { type: string, format: date-time }
+        status:
+          type: string
+          enum: [queued, running, done, error]
+        progress_pct:
+          type: number
+          format: float
+          example: 42.5
+        target_count: { type: integer }
+        device_count: { type: integer }
+        summary:
+          type: object
+          properties:
+            open_ports_total: { type: integer }
+            high_risk_devices: { type: integer }
+
+    Device:
+      type: object
+      properties:
+        device_id: { type: string }
+        scan_id: { type: string }
+        ip: { type: string, example: "192.168.1.15" }
+        mac: { type: string, example: "00:11:22:33:44:55" }
+        vendor: { type: string, example: "Generic" }
+        device_type: { type: string, example: "IP Camera" }
+        status: { type: string, example: "online" }
+        open_ports:
+          type: array
+          items:
+            type: object
+            properties:
+              port: { type: integer, example: 554 }
+              proto: { type: string, example: "tcp" }
+              service: { type: string, example: "rtsp" }
+              banner: { type: string, example: "RTSP/1.0" }
+        findings:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              title: { type: string }
+              severity: { type: string, enum: [low, medium, high] }
+              description: { type: string }
+              recommendation: { type: string }
+
+    ReportRequest:
+      type: object
+      required: [scan_id, format]
+      properties:
+        scan_id: { type: string }
+        format: { type: string, enum: [csv], default: csv }
+        include_findings: { type: boolean, default: true }
+
+    ReportResponse:
+      type: object
+      properties:
+        report_id: { type: string }
+        download_url: { type: string, example: "http://localhost:8000/reports/abc123" }

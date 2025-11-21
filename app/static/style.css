@@ -1,0 +1,355 @@
+/* ==============================
+   GLOBAL STYLES
+============================== */
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: #f8f9fb;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+
+/* ==============================
+   CARD CONTAINER (for login/register)
+============================== */
+.container,
+.login-container,
+.register-container {
+  background: white;
+  padding: 40px 50px;
+  border-radius: 16px;
+  box-shadow: 0 6px 25px rgba(0, 0, 0, 0.1);
+  width: 400px;
+  text-align: center;
+}
+
+/* ==============================
+   LOGO & HEADER
+============================== */
+.container img,
+.login-container img,
+.register-container img {
+  width: 80px;
+  margin-bottom: 15px;
+}
+
+h2 {
+  font-size: 24px;
+  color: #2b3a67;
+  margin-bottom: 25px;
+}
+
+/* ==============================
+   FORM FIELDS
+============================== */
+.form-group {
+  margin-bottom: 20px;
+  text-align: left;
+  position: relative;
+}
+
+label {
+  font-weight: 500;
+  font-size: 14px;
+  color: #333;
+  margin-bottom: 6px;
+  display: block;
+}
+
+input {
+  width: 100%;
+  padding: 12px 40px 12px 14px;
+  border: 1px solid #d3d3d3;
+  border-radius: 8px;
+  background-color: #f2f3f5;
+  font-size: 14px;
+  transition: 0.3s;
+}
+
+input:focus {
+  outline: none;
+  border-color: #4b6fff;
+  background: #fff;
+}
+
+/* ==============================
+   PASSWORD EYE ICON
+============================== */
+.eye-icon {
+  position: absolute;
+  top: 38px;
+  right: 14px;
+  color: #888;
+  cursor: pointer;
+}
+
+/* ==============================
+   BUTTON STYLING
+============================== */
+button {
+  width: 100%;
+  padding: 12px;
+  background: #4b6fff;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  margin-top: 10px;
+  transition: background 0.3s;
+}
+
+button:hover {
+  background: #3a55db;
+}
+
+/* ==============================
+   FOOTER TEXT LINKS
+============================== */
+.footer-text {
+  margin-top: 20px;
+  font-size: 13px;
+  color: #555;
+}
+
+.footer-text a {
+  color: #4b6fff;
+  text-decoration: none;
+}
+
+.footer-text a:hover {
+  text-decoration: underline;
+}
+
+/* ==============================
+   ALERTS / MESSAGES
+============================== */
+.error, .message {
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+.error {
+  color: #e11d48;
+}
+
+.message {
+  color: #16a34a;
+}
+
+/* ==============================
+   SCANNING PAGE STYLING
+============================== */
+.scan-container {
+  width: 90%;
+  margin: 40px auto;
+  background: #fff;
+  border-radius: 16px;
+  padding: 40px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.page-title {
+  color: #2b3a67;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.divider {
+  border: 1px solid #4b6fff;
+  width: 80%;
+  margin: 0 auto 25px auto;
+}
+
+/* --- Chart and Risk Info --- */
+.chart-section {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 50px;
+  margin: 30px 0;
+  flex-wrap: wrap;
+}
+
+.chart-container {
+  width: 260px;
+  height: 260px;
+}
+
+.chart-info {
+  font-size: 18px;
+  line-height: 1.8;
+  color: #333;
+}
+
+.chart-info p {
+  margin: 5px 0;
+}
+
+.risk-level {
+  color: #f39c12;
+  font-weight: bold;
+  font-size: 20px;
+}
+
+/* --- Scan Input Form --- */
+.scan-form {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.scan-form label {
+  font-weight: 600;
+  color: #333;
+}
+
+.scan-form input {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  width: 230px;
+  outline: none;
+}
+
+.scan-form input:focus {
+  border-color: #4b6fff;
+}
+
+/* --- Uniform Button (same size for all roles) --- */
+.btn-scan {
+  background: #4b6fff;
+  color: #fff;
+  border: none;
+  padding: 10px 25px;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.3s;
+  min-width: 150px; /* consistent width for user & admin */
+  text-align: center;
+}
+
+.btn-scan:hover {
+  background: #3a55db;
+  transform: scale(1.05);
+}
+
+/* --- Progress Section --- */
+.progress-section {
+  text-align: center;
+  margin: 25px 0;
+}
+
+.progress-bar {
+  width: 60%;
+  height: 20px;
+  margin: 0 auto;
+  background: #4caf50;
+  border-radius: 10px;
+}
+
+.scan-status {
+  color: #333;
+  margin-top: 10px;
+}
+
+/* --- Table Styling --- */
+.table-title {
+  text-align: center;
+  color: #2b3a67;
+  margin-top: 20px;
+}
+
+.scan-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+}
+
+.scan-table th, .scan-table td {
+  border: 1px solid #ddd;
+  text-align: center;
+  padding: 10px;
+}
+
+.scan-table th {
+  background-color: #e8eaf6;
+  color: #2b3a67;
+}
+
+.scan-table tr:nth-child(even) {
+  background-color: #f9f9f9;
+}
+
+.scan-table tr:hover {
+  background-color: #e3f2fd;
+}
+
+/* ==============================
+   RESPONSIVE DESIGN
+============================== */
+@media (max-width: 600px) {
+  .login-container,
+  .register-container,
+  .container {
+    width: 90%;
+    padding: 30px 25px;
+    border-radius: 12px;
+  }
+
+  h2 {
+    font-size: 20px;
+  }
+
+  input {
+    padding: 10px 36px 10px 12px;
+    font-size: 13px;
+  }
+
+  button {
+    padding: 10px;
+    font-size: 15px;
+  }
+
+  .eye-icon {
+    top: 34px;
+    right: 10px;
+  }
+
+  /* Chart section responsive */
+  .chart-section {
+    gap: 30px;
+    margin-top: 15px;
+  }
+
+  .chart-container {
+    width: 220px;
+    height: 220px;
+  }
+
+  .chart-info {
+    font-size: 16px;
+  }
+
+  .risk-level {
+    font-size: 18px;
+  }
+
+  .scan-form input {
+    width: 100%;
+  }
+
+  .btn-scan {
+    width: 100%;
+    min-width: auto;
+  }
+}

@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard — IoT Security Toolkit</title>
+  <link rel="stylesheet" href="/static/style.css">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: linear-gradient(135deg, #eef2ff, #f8fafc);
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      width: 85%;
+      margin: 40px auto;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 40px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 30px;
+    }
+
+    h2 {
+      color: #1e293b;
+      font-size: 26px;
+      margin: 0;
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      text-decoration: none;
+      background-color: #2563eb;
+      color: white;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      transition: background 0.3s, transform 0.1s;
+    }
+
+    .btn:hover {
+      background-color: #1d4ed8;
+      transform: scale(1.03);
+    }
+
+    .btn.secondary {
+      background: transparent;
+      border: 1px solid #93c5fd;
+      color: #2563eb;
+    }
+
+    .btn.secondary:hover {
+      background: #eff6ff;
+    }
+
+    h3 {
+      color: #334155;
+      text-align: center;
+      font-size: 20px;
+      border-bottom: 2px solid #e2e8f0;
+      display: inline-block;
+      margin-bottom: 16px;
+      padding-bottom: 6px;
+    }
+
+    .charts {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 40px;
+      margin-bottom: 40px;
+    }
+
+    .chart-box {
+      background: #fafafa;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      padding: 20px;
+      width: 400px;
+      text-align: center;
+    }
+
+    .scan-list {
+      margin-top: 20px;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 30px;
+    }
+
+    ul {
+      list-style-type: none;
+      padding-left: 0;
+    }
+
+    li {
+      padding: 5px 0;
+      color: #475569;
+    }
+
+    .scan-list li strong {
+      color: #2563eb;
+    }
+
+    .no-scan {
+      text-align: center;
+      color: #94a3b8;
+      margin-top: 20px;
+    }
+
+    footer {
+      margin-top: 60px;
+      text-align: center;
+      font-size: 13px;
+      color: #64748b;
+    }
+
+    .scan-summary {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 40px;
+    }
+
+    .scan-summary h3 {
+      border: none;
+      font-size: 18px;
+      margin-bottom: 10px;
+      text-align: left;
+      color: #1e293b;
+    }
+
+    .scan-summary p {
+      margin: 0;
+      color: #475569;
+      font-size: 15px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <h2>Welcome, {{ user }}!</h2>
+      <div class="nav-buttons">
+        <a href="/scan" class="btn">+ Start New Scan</a>
+        <a href="/logout" class="btn secondary">Logout</a>
+      </div>
+    </header>
+
+    {% if scans %}
+    <div class="scan-summary">
+      <h3>📊 Latest Scan Summary</h3>
+      <p><strong>Scan ID:</strong> {{ scans[-1].id }}</p>
+      <p><strong>Status:</strong> {{ scans[-1].status }}</p>
+      <p><strong>Note:</strong> {{ scans[-1].note }}</p>
+      <p><strong>Findings:</strong>
+        {% if scans[-1].findings %}
+          {{ scans[-1].findings|length }} open ports detected
+        {% else %}
+          No open ports found.
+        {% endif %}
+      </p>
+    </div>
+    {% endif %}
+
+    <div class="chart-section">
+  <div class="chart-container">
+    <canvas id="riskChart" width="200" height="200"></canvas>
+  </div>
+  <div class="chart-info">
+    <p><strong>Vulnerable:</strong> <span id="vulnPercent">100%</span></p>
+    <p><strong>Safe:</strong> <span id="safePercent">0%</span></p>
+    <p class="risk-level">Risk Level: <span id="riskLevel">MEDIUM</span></p>
+  </div>
+</div>
+
+      <div class="chart-box">
+        <h3>Open Ports per Scan</h3>
+        <canvas id="portChart"></canvas>
+      </div>
+    </div>
+
+    <section class="scan-list">
+      <h3>Detailed Scan History</h3>
+      {% if scans %}
+        <ul>
+          {% for s in scans %}
+            <li>
+              <strong>Scan {{ s.id }}</strong> — {{ s.status }} 
+              <span style="color:#64748b;">({{ s.note }})</span>
+              <ul>
+                {% if s.findings %}
+                  {% for f in s.findings %}
+                    <li>• {{ f.device_ip or s.findings.ip or 'Unknown IP' }} — Port {{ f.port or '?' }}</li>
+                  {% endfor %}
+                {% else %}
+                  <li>No findings recorded.</li>
+                {% endif %}
+              </ul>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="no-scan">No scans yet. Click “Start New Scan” to begin.</p>
+      {% endif %}
+    </section>
+
+    <footer>
+      <p>© 2025 IoT Security Evaluation Toolkit | Developed for 1Lynx Solution Sdn. Bhd.</p>
+    </footer>
+  </div>
+
+  <!-- Chart.js Scripts -->
+  <script>
+    const scanData = JSON.parse('{{ scans | tojson | safe }}');
+
+    // === PIE CHART: Scan Status ===
+    const statusCount = {};
+    scanData.forEach(scan => {
+      const status = scan.status || 'Unknown';
+      statusCount[status] = (statusCount[status] || 0) + 1;
+    });
+
+    const statusLabels = Object.keys(statusCount);
+    const statusValues = Object.values(statusCount);
+
+    new Chart(document.getElementById('scanChart'), {
+      type: 'pie',
+      data: {
+        labels: statusLabels,
+        datasets: [{
+          data: statusValues,
+          backgroundColor: ['#22c55e', '#facc15', '#ef4444', '#3b82f6', '#a855f7'],
+          borderWidth: 1
+        }]
+      },
+      options: {
+        plugins: {
+          legend: { position: 'bottom' }
+        }
+      }
+    });
+
+    // === BAR CHART: Open Ports per Scan ===
+    const portLabels = scanData.map(s => "Scan " + s.id);
+    const portCounts = scanData.map(s => s.findings ? s.findings.length : 0);
+
+    new Chart(document.getElementById('portChart'), {
+      type: 'bar',
+      data: {
+        labels: portLabels,
+        datasets: [{
+          label: 'Open Ports',
+          data: portCounts,
+          backgroundColor: '#2563eb',
+          borderRadius: 6
+        }]
+      },
+      options: {
+        plugins: {
+          legend: { display: false },
+        },
+        scales: {
+          y: { beginAtZero: true, ticks: { stepSize: 1 } }
+        }
+      }
+    });
+  </script>
+</body>
+</html>

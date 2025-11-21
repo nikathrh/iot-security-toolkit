@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>IoT Device Scanner — IoT Security Toolkit</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <style>
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: linear-gradient(135deg, #eef2ff, #f8fafc);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    .scan-container {
+      width: 90%;
+      max-width: 850px;
+      background: #fff;
+      border-radius: 16px;
+      margin: 50px auto;
+      padding: 40px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 26px;
+      color: #1e293b;
+      text-align: center;
+    }
+
+    .sub {
+      color: #475569;
+      text-align: center;
+      margin: 8px 0 25px;
+    }
+
+    label {
+      font-weight: 600;
+      color: #334155;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #dbeafe;
+      margin-bottom: 14px;
+      font-size: 15px;
+      box-sizing: border-box;
+      transition: border 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input[type="text"]:focus {
+      border-color: #4b6fff;
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(75, 111, 255, 0.2);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: center;
+      margin-top: 10px;
+    }
+
+    /* Buttons (consistent with global style.css) */
+    .btn {
+      padding: 12px 25px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      background: #4b6fff;
+      color: white;
+      font-weight: 600;
+      font-size: 16px;
+      min-width: 150px;
+      text-align: center;
+      transition: background 0.3s ease, transform 0.1s ease;
+    }
+
+    .btn:hover {
+      background: #3a55db;
+      transform: scale(1.04);
+    }
+
+    .btn.secondary {
+      background: transparent;
+      color: #4b6fff;
+      border: 1px solid #93c5fd;
+    }
+
+    .btn.secondary:hover {
+      background: #eef2ff;
+    }
+
+    a.link {
+      color: #4b6fff;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    a.link:hover {
+      text-decoration: underline;
+    }
+
+    .progress {
+      width: 100%;
+      background: #f1f5f9;
+      border-radius: 10px;
+      overflow: hidden;
+      height: 18px;
+      margin-top: 15px;
+      box-shadow: inset 0 0 4px rgba(0,0,0,0.1);
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #22c55e, #16a34a);
+      border-radius: 10px;
+      transition: width 0.4s ease-in-out;
+    }
+
+    .message {
+      margin-top: 12px;
+      font-size: 14px;
+      color: #dc2626;
+      text-align: center;
+    }
+
+    .result {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 16px;
+      margin-top: 16px;
+      font-family: "Roboto Mono", monospace;
+      font-size: 14px;
+      color: #0f172a;
+      white-space: pre-wrap;
+      display: none;
+    }
+
+    .result.success {
+      border-color: #22c55e;
+      background: #ecfdf5;
+    }
+
+    .result.error {
+      border-color: #ef4444;
+      background: #fef2f2;
+    }
+
+    .meta {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #475569;
+      text-align: center;
+    }
+
+    #progressText {
+      font-size: 13px;
+      color: #334155;
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    @media (max-width: 600px) {
+      .scan-container {
+        width: 92%;
+        padding: 30px 25px;
+      }
+
+      .controls {
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .btn {
+        width: 100%;
+        min-width: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="scan-container">
+    <h2>IoT Device Scanner</h2>
+    <p class="sub">
+      Scan any device on your local network to identify open ports and potential vulnerabilities.  
+      <br><small>⚠️ Only scan devices you own or have explicit permission to test.</small>
+    </p>
+
+    <form id="scanForm" autocomplete="off">
+      <label for="ip_address">Target IP Address</label>
+      <input type="text" id="ip_address" name="ip_address" placeholder="e.g. 192.168.100.1" required>
+
+      <div class="controls">
+        <button class="btn" id="scanBtn" type="submit">Start Scan</button>
+        <button class="btn secondary" id="clearBtn" type="button">Clear</button>
+        <a href="/dashboard" class="link">← Back to Dashboard</a>
+      </div>
+    </form>
+
+    <div id="progressArea" style="display:none; text-align:center;">
+      <p id="progressText">Scanning: 0%</p>
+      <div class="progress"><div id="progressBar" class="progress-bar"></div></div>
+    </div>
+
+    <div id="messageArea" class="message"></div>
+    <div id="resultArea" class="result"></div>
+    <div id="metaArea" class="meta"></div>
+  </div>
+
+  <script>
+  const scanForm = document.getElementById('scanForm');
+  const scanBtn = document.getElementById('scanBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const progressArea = document.getElementById('progressArea');
+  const progressBar = document.getElementById('progressBar');
+  const progressText = document.getElementById('progressText');
+  const messageArea = document.getElementById('messageArea');
+  const resultArea = document.getElementById('resultArea');
+  const metaArea = document.getElementById('metaArea');
+
+  function setProgress(pct) {
+    progressBar.style.width = pct + '%';
+    progressText.textContent = 'Scanning: ' + pct + '%';
+  }
+
+  async function simulateProgress(durationMs = 3000) {
+    progressArea.style.display = 'block';
+    setProgress(0);
+    const start = Date.now();
+    return new Promise(resolve => {
+      const tick = () => {
+        const elapsed = Date.now() - start;
+        const pct = Math.min(100, Math.round((elapsed / durationMs) * 100));
+        setProgress(pct);
+        if (pct < 100) requestAnimationFrame(tick);
+        else setTimeout(resolve, 200);
+      };
+      tick();
+    });
+  }
+
+  function normalizePorts(ports) {
+    if (!Array.isArray(ports)) return [];
+    return ports.map(p => {
+      if (typeof p === 'number') return { port: p, service: null };
+      if (typeof p === 'string') return { port: Number(p) || null, service: null };
+      if (typeof p === 'object' && p !== null)
+        return { port: Number(p.port) || null, service: p.service || p.banner || null };
+      return null;
+    }).filter(Boolean);
+  }
+
+  scanForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    messageArea.textContent = '';
+    resultArea.style.display = 'none';
+    metaArea.textContent = '';
+
+    const ip = document.getElementById('ip_address').value.trim();
+    if (!ip) {
+      messageArea.textContent = 'Please enter a valid IP address.';
+      return;
+    }
+
+    // disable UI
+    scanBtn.disabled = true;
+    scanBtn.textContent = 'Scanning...';
+    clearBtn.disabled = true;
+
+    const progressPromise = simulateProgress(2800);
+    const formData = new FormData();
+    formData.append('ip_address', ip);
+
+    let responseJson = null;
+    try {
+      const res = await fetch('/api/start_scan', { method: 'POST', body: formData });
+      if (res.status === 401) {
+        messageArea.textContent = '⚠️ Please login first.';
+        scanBtn.disabled = false;
+        scanBtn.textContent = 'Start Scan';
+        clearBtn.disabled = false;
+        return;
+      }
+      responseJson = await res.json();
+    } catch (err) {
+      messageArea.textContent = '❌ Server error: ' + err;
+    }
+
+    await progressPromise;
+
+    if (!responseJson) {
+      resultArea.textContent = 'No response from server.';
+      resultArea.className = 'result error';
+    } else if (responseJson.success === false) {
+      resultArea.textContent = `Scan failed for ${responseJson.ip}.\nMessage: ${responseJson.message || 'Unknown error.'}`;
+      resultArea.className = 'result error';
+    } else {
+      const ports = normalizePorts(responseJson.open_ports || []);
+      let out = `Scan Results for ${responseJson.ip}\n\n`;
+      if (ports.length === 0) out += 'No open ports detected.\n';
+      else {
+        out += 'Open Ports:\n';
+        ports.forEach(p => out += ` • ${p.port || '?'} ${p.service ? '(' + p.service + ')' : ''}\n`);
+      }
+      resultArea.textContent = out;
+      resultArea.className = 'result success';
+
+      if (responseJson.scan_id) {
+        metaArea.innerHTML = `
+          ✅ Scan saved (ID: ${responseJson.scan_id}). 
+          <a href="/dashboard" class="link" target="_blank">View on Dashboard</a>
+        `;
+      }
+    }
+
+    resultArea.style.display = 'block';
+    scanBtn.disabled = false;
+    scanBtn.textContent = 'Start Scan';
+    clearBtn.disabled = false;
+    progressArea.style.display = 'none';
+  });
+
+  clearBtn.addEventListener('click', () => {
+    document.getElementById('ip_address').value = '';
+    messageArea.textContent = '';
+    resultArea.style.display = 'none';
+    metaArea.textContent = '';
+    progressArea.style.display = 'none';
+  });
+  </script>
+</body>
+</html>
